@@ -551,6 +551,21 @@
     }
     .net-banner.syncing { background: #1e3a8a; border-color: #3b82f6; color: #dbeafe; }
     .net-banner[hidden] { display: none; }
+    @media (min-width: 900px) and (pointer: coarse) {
+      /* Tablet deitado (ex.: Galaxy Tab S10 FE+): histórico ao lado dos botões de sorteio */
+      html main { grid-template-columns: minmax(540px, 50%) 1fr; }
+      html main > .panel:first-child {
+        display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; row-gap: 12px; align-content: start;
+        grid-template-areas: "title title" "draw btns" "hist btns" "manual manual" "sync sync";
+      }
+      html main > .panel:first-child .panel-title { grid-area: title; }
+      html main > .panel:first-child .draw-box { grid-area: draw; }
+      html main > .panel:first-child .history-box { grid-area: hist; }
+      html main > .panel:first-child .btn-stack { grid-area: btns; margin: 0; align-content: start; }
+      html main > .panel:first-child .manual-box { grid-area: manual; }
+      html main > .panel:first-child .sync-bar { grid-area: sync; }
+      html .history-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
