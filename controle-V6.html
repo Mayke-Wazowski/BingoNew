@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>BINGO 75 V6 — Painel de Controle</title>
+  <link rel="manifest" href="./manifest-V6.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon-V6.svg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #070b14;
+      --panel: #111827;
+      --panel-2: #172133;
+      --border: #26334a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+    }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #070b14;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #0d1424;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.03em; }
+    .sub-tag { font-size: 0.78rem; color: var(--muted); }
+    .ver {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      background: rgba(251,191,36,0.14);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #172133;
+      border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .hdr-btn {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hdr-btn:hover { background: #273549; }
+
+    main {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .panel-title h2 { font-size: 1rem; font-weight: 800; }
+    .mode-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(37,99,235,0.2);
+      border: 1px solid #3b82f6;
+      color: #93c5fd;
+    }
+    .mode-badge.desempate {
+      background: rgba(251,191,36,0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .draw-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 10px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 25%, #1e293b 0%, #0b1120 75%);
+      border: 1px solid #26334a;
+      margin-bottom: 12px;
+    }
+    .draw-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+    .draw-status.pending { color: var(--gold); }
+    .preview-ball {
+      width: 142px;
+      height: 142px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 35% 30%, #475569, #1e293b 70%, #0f172a);
+      box-shadow: inset -10px -12px 24px rgba(0,0,0,0.45), inset 8px 8px 18px rgba(255,255,255,0.22), 0 12px 26px rgba(0,0,0,0.5);
+      border: 4px solid rgba(255,255,255,0.14);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .preview-ball.pending-ring {
+      border-color: var(--gold);
+      box-shadow: inset -10px -12px 24px rgba(0,0,0,0.45), inset 8px 8px 18px rgba(255,255,255,0.25), 0 0 28px rgba(251,191,36,0.45);
+    }
+    .preview-ball .inner {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .preview-ball .letter { font-size: 1.5rem; font-weight: 900; }
+    .preview-ball .num { font-size: 2.3rem; font-weight: 900; }
+    .remaining { font-size: 0.85rem; color: var(--muted); }
+
+    .btn-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    button.act {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    button.act:active { transform: scale(0.98); }
+    button.act:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-draw { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .btn-send { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-undo { background: #334155; }
+    .btn-reset { background: #991b1b; }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+    .btn-ghost { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+
+    /* Histórico das 2 últimas bolas */
+    .history-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 9px;
+      font-weight: 700;
+    }
+    .history-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .hist-item {
+      background: #0d1424;
+      border: 1px solid #26334a;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .hist-dot {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.82rem;
+      color: #fff;
+      background: #334155;
+      flex-shrink: 0;
+    }
+    .hist-label { font-size: 0.72rem; color: var(--muted); display: block; }
+    .hist-val { font-size: 1rem; font-weight: 900; }
+
+    /* Envio Manual */
+    .manual-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .manual-box label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .manual-row {
+      display: flex;
+      gap: 8px;
+    }
+    .manual-row input {
+      width: 96px;
+      background: #0b1120;
+      border: 1px solid #334155;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .manual-msg {
+      margin-top: 7px;
+      font-size: 0.8rem;
+      color: #fda4af;
+      min-height: 1.1em;
+    }
+
+    /* Abas do lado direito */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #1e3a8a;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Grade de conferência 1–75 */
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .board-row {
+      display: grid;
+      grid-template-columns: 46px repeat(15, minmax(0, 1fr));
+      gap: 5px;
+      align-items: center;
+    }
+    .row-letter {
+      height: 40px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+    .cell {
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid #243248;
+      background: #0d1526;
+      color: #64748b;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease;
+    }
+    .cell:hover:not(.called) {
+      border-color: #60a5fa;
+      color: #e2e8f0;
+    }
+    .cell.called {
+      color: #fff;
+      border-color: rgba(255,255,255,0.28);
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.22);
+    }
+    .cell.current {
+      outline: 3px solid var(--gold);
+      outline-offset: -1px;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(251,191,36,0.75);
+      transform: scale(1.06);
+      z-index: 2;
+    }
+    .cell.pending-cell {
+      border: 2px dashed var(--gold);
+      color: var(--gold);
+    }
+    .tip {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #0f172a;
+      border: 1px solid #223047;
+      border-radius: 10px;
+      padding: 9px 12px;
+      line-height: 1.45;
+    }
+
+    /* Desempate integrado */
+    .tie-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .stepper button {
+      width: 38px;
+      height: 38px;
+      background: #1e293b;
+      color: #fff;
+      border: none;
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .stepper span {
+      min-width: 38px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+    .names-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .name-item {
+      background: #0d1526;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .name-item span { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+    .name-item input {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      color: #fff;
+      padding: 7px 9px;
+      font-size: 0.9rem;
+    }
+    .tie-status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #2a3954;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .tie-results {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .tie-card {
+      background: #0d1526;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      text-align: center;
+    }
+    .tie-card.winner {
+      border-color: var(--gold);
+      background: rgba(251,191,36,0.12);
+      box-shadow: 0 0 14px rgba(251,191,36,0.28);
+    }
+    .tie-card .p-name { font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; word-break: break-word; }
+    .tie-card .p-num { font-size: 1.45rem; font-weight: 900; color: #f8fafc; }
+
+    /* Barra de diagnóstico offline */
+    .sync-bar {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #0b1120;
+      border: 1px solid #223047;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .sync-bar button {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+    }
+    .modal h3 { font-size: 1.18rem; margin-bottom: 10px; }
+    .modal p { color: #cbd5e1; font-size: 0.94rem; line-height: 1.5; margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    .modal-actions button { width: auto; min-width: 120px; }
+
+    @media (max-width: 1020px) {
+      main { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .board-row { grid-template-columns: 34px repeat(5, minmax(0, 1fr)); }
+      .row-letter { grid-row: span 3; height: 100%; }
+      .cell { height: 38px; font-size: 0.9rem; }
+      .btn-row { grid-template-columns: 1fr; }
+    }
+
+    .net-banner {
+      background: #7c2d12; color: #ffedd5; padding: 8px 16px; font-weight: 700;
+      font-size: 0.88rem; text-align: center; border-bottom: 1px solid #c2410c;
+    }
+    .net-banner.syncing { background: #1e3a8a; border-color: #3b82f6; color: #dbeafe; }
+    .net-banner[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>BINGO 75</h1>
+      <span class="ver">V6</span>
+      <span class="sub-tag">Painel de Controle</span>
+    </div>
+    <div class="hdr-actions">
+      <span class="pill"><span id="connDot" class="dot"></span><span id="connText">Conectando...</span></span>
+      <span class="pill" id="headerCount">0 / 75</span>
+      <button class="hdr-btn" id="btnMute" type="button">🔊 Som</button>
+      <button class="hdr-btn" id="btnFullscreen" type="button">⛶ Tela cheia</button>
+      <a class="hdr-btn" href="./telao-V6.html" target="_blank" rel="noopener">📺 Abrir Telão</a>
+      <a class="hdr-btn" href="./index-V6.html">⌂ Início</a>
+    </div>
+  </header>
+
+  <div id="netBanner" class="net-banner" role="alert" hidden></div>
+
+  <main>
+    <!-- Coluna esquerda: Mesa de Sorteio -->
+    <section class="panel">
+      <div class="panel-title">
+        <h2>Mesa de Sorteio</h2>
+        <span id="modeBadge" class="mode-badge">MODO: BINGO</span>
+      </div>
+
+      <div class="draw-box">
+        <div id="drawStatus" class="draw-status">Pronto para sortear</div>
+        <div id="previewBall" class="preview-ball">
+          <div class="inner">
+            <span id="prevLetter" class="letter">-</span>
+            <span id="prevNum" class="num">--</span>
+          </div>
+        </div>
+        <div id="remainingText" class="remaining">Restantes: 75 bolas</div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="btnDraw" class="act btn-draw" type="button">🎲 Sortear Número</button>
+        <button id="btnSend" class="act btn-send" type="button" disabled>📺 Enviar para o Telão</button>
+        <div class="btn-row">
+          <button id="btnUndo" class="act btn-undo" type="button">↩ Desfazer Última</button>
+          <button id="btnReset" class="act btn-reset" type="button">🔄 Reiniciar Partida</button>
+        </div>
+      </div>
+
+      <div class="history-box">
+        <div class="history-head">
+          <span>Histórico — 2 Últimas Bolas</span>
+          <span id="totalOnBoard">Total no telão: 0</span>
+        </div>
+        <div class="history-grid">
+          <div class="hist-item">
+            <div id="hist1Dot" class="hist-dot">---</div>
+            <div>
+              <span class="hist-label">Última</span>
+              <span id="hist1Val" class="hist-val">Nenhuma</span>
+            </div>
+          </div>
+          <div class="hist-item">
+            <div id="hist2Dot" class="hist-dot">---</div>
+            <div>
+              <span class="hist-label">Penúltima</span>
+              <span id="hist2Val" class="hist-val">Nenhuma</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="manual-box">
+        <label for="manualInput">Envio Manual (1 a 75 — Globo Físico)</label>
+        <div class="manual-row">
+          <input id="manualInput" type="number" min="1" max="75" placeholder="Ex: 42" />
+          <button id="btnManualPreview" class="act btn-ghost" type="button">Pré-visualizar</button>
+        </div>
+        <div id="manualMsg" class="manual-msg"></div>
+      </div>
+
+      <div class="sync-bar">
+        <span id="syncInfo">Cache offline ativo • Fila: 0</span>
+        <div style="display:flex;gap:6px;">
+          <button id="btnForceSync" type="button">Sincronizar</button>
+          <button id="btnClearQueue" type="button" style="display:none;">Limpar Fila</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coluna direita: Grade de Conferência + Desempate -->
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabBtnBoard" type="button">📋 Grade de Conferência (1–75)</button>
+        <button class="tab-btn" id="tabBtnTie" type="button">🏆 Desempate (M.Ganhadores)</button>
+      </div>
+
+      <div id="tabBoard" class="tab-panel active">
+        <div id="boardContainer" class="board"></div>
+        <div class="tip">
+          💡 <strong>Dica:</strong> clique em um número ainda não sorteado para preenchê-lo automaticamente no campo
+          <em>Envio Manual</em>. A bola em destaque amarelo é a atual no telão.<br />
+          Atalhos no teclado: <strong>S</strong> = Sortear, <strong>Enter</strong> = Enviar para o Telão.
+        </div>
+      </div>
+
+      <div id="tabTie" class="tab-panel">
+        <h3 style="margin-bottom:6px;">M.Ganhadores — Pedra Maior</h3>
+        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
+          Sorteia pedras únicas (1–75) e alterna o <code>telao-V6.html</code> automaticamente, sem alterar as bolas já sorteadas no bingo principal.
+        </p>
+
+        <div class="tie-controls">
+          <span style="font-size:0.88rem;font-weight:700;">Participantes (2–12):</span>
+          <div class="stepper">
+            <button id="btnMinus" type="button">−</button>
+            <span id="partCount">2</span>
+            <button id="btnPlus" type="button">+</button>
+          </div>
+          <a class="hdr-btn" href="./desempate-V6.html" target="_blank" rel="noopener">Abrir tela dedicada →</a>
+        </div>
+
+        <div id="namesGrid" class="names-grid"></div>
+
+        <div class="btn-row" style="margin-bottom:9px;">
+          <button id="btnPrepareTie" class="act btn-purple" type="button">⚙️ Preparar Desempate</button>
+          <button id="btnStartCountdown" class="act btn-gold" type="button">⏱️ Iniciar Contagem (5s)</button>
+        </div>
+        <button id="btnReturnBingo" class="act btn-ghost" type="button">← Voltar ao Bingo</button>
+
+        <div id="tieStatus" class="tie-status">Status: aguardando preparação (2 a 12 participantes).</div>
+        <div id="tieResults" class="tie-results"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Trava Antifraude -->
+  <div id="modalAntifraud" class="modal-backdrop">
+    <div class="modal">
+      <h3>🔒 Trava Antifraude Ativa</h3>
+      <p>Existe uma bola sorteada pendente de envio (<strong id="antifraudBall">--</strong>). Envie-a para o telão antes de sortear outro número ou trocar de modo.</p>
+      <div class="modal-actions">
+        <button id="btnAntiSendNow" class="act btn-send" type="button">📺 Enviar Agora</button>
+        <button id="btnAntiClose" class="act btn-ghost" type="button">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Reiniciar Partida -->
+  <div id="modalReset" class="modal-backdrop">
+    <div class="modal">
+      <h3>⚠️ Reiniciar Partida?</h3>
+      <p>Isso vai apagar todas as bolas sorteadas, o histórico e o desempate tanto no Painel de Controle quanto no Telão. Essa ação não pode ser desfeita.</p>
+      <div class="modal-actions">
+        <button id="btnResetCancel" class="act btn-ghost" type="button">Cancelar</button>
+        <button id="btnResetConfirm" class="act btn-reset" type="button">Sim, Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Desfazer Última Bola -->
+  <div id="modalUndo" class="modal-backdrop">
+    <div class="modal">
+      <h3>↩️ Desfazer Última Bola?</h3>
+      <p>Deseja remover a última bola enviada ao telão (<strong id="undoBallLabel">--</strong>)?</p>
+      <div class="modal-actions">
+        <button id="btnUndoCancel" class="act btn-ghost" type="button">Cancelar</button>
+        <button id="btnUndoConfirm" class="act btn-reset" type="button">Remover do Telão</button>
+      </div>
+    </div>
+  </div>
+  <script src="./config-V6.js"></script>
+  <script>
+    (function () {
+      const C = window.BINGO_CONFIG;
+      const U = window.BINGO_UTILS;
+      U.registerServiceWorker();
+
+      const store = U.createSyncStore();
+      const audio = U.createAudioEngine("controle");
+      let state = store.getState();
+      let isSpinning = false;
+      let revealTimer = null;
+      let countdownTickTimer = null;
+      let lastResetSeen = null;
+      const bootAt = Date.now();
+
+      // Bola pendente persistida em localStorage para que recarregar a página não burle a trava antifraude
+      let pendingBall = (function () {
+        const raw = parseInt(U.safeStorageGet(localStorage, C.storageKeys.pending, ""), 10);
+        return (!isNaN(raw) && raw >= 1 && raw <= 75) ? raw : null;
+      })();
+
+      function setPendingBall(num) {
+        pendingBall = num;
+        if (num === null) {
+          U.safeStorageSet(localStorage, C.storageKeys.pending, "");
+        } else {
+          U.safeStorageSet(localStorage, C.storageKeys.pending, String(num));
+        }
+      }
+
+      // Rascunho de nomes dos participantes (2–12)
+      let participantDraft = (function () {
+        try {
+          const parsed = JSON.parse(U.safeStorageGet(localStorage, C.storageKeys.participantsDraft, "null"));
+          if (Array.isArray(parsed) && parsed.length >= 2 && parsed.length <= 12) return parsed;
+        } catch (e) {}
+        return ["Participante 1", "Participante 2"];
+      })();
+
+      function saveParticipantDraft() {
+        U.safeStorageSet(localStorage, C.storageKeys.participantsDraft, JSON.stringify(participantDraft));
+      }
+
+      // DOM refs
+      const connDot = document.getElementById("connDot");
+      const connText = document.getElementById("connText");
+      const headerCount = document.getElementById("headerCount");
+      const btnMute = document.getElementById("btnMute");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const modeBadge = document.getElementById("modeBadge");
+      const drawStatus = document.getElementById("drawStatus");
+      const previewBallEl = document.getElementById("previewBall");
+      const prevLetter = document.getElementById("prevLetter");
+      const prevNum = document.getElementById("prevNum");
+      const remainingText = document.getElementById("remainingText");
+      const btnDraw = document.getElementById("btnDraw");
+      const btnSend = document.getElementById("btnSend");
+      const btnUndo = document.getElementById("btnUndo");
+      const btnReset = document.getElementById("btnReset");
+      const totalOnBoard = document.getElementById("totalOnBoard");
+      const hist1Dot = document.getElementById("hist1Dot");
+      const hist1Val = document.getElementById("hist1Val");
+      const hist2Dot = document.getElementById("hist2Dot");
+      const hist2Val = document.getElementById("hist2Val");
+      const manualInput = document.getElementById("manualInput");
+      const btnManualPreview = document.getElementById("btnManualPreview");
+      const manualMsg = document.getElementById("manualMsg");
+      const syncInfo = document.getElementById("syncInfo");
+      const btnForceSync = document.getElementById("btnForceSync");
+      const btnClearQueue = document.getElementById("btnClearQueue");
+
+      const tabBtnBoard = document.getElementById("tabBtnBoard");
+      const tabBtnTie = document.getElementById("tabBtnTie");
+      const tabBoard = document.getElementById("tabBoard");
+      const tabTie = document.getElementById("tabTie");
+      const boardContainer = document.getElementById("boardContainer");
+
+      const btnMinus = document.getElementById("btnMinus");
+      const btnPlus = document.getElementById("btnPlus");
+      const partCount = document.getElementById("partCount");
+      const namesGrid = document.getElementById("namesGrid");
+      const btnPrepareTie = document.getElementById("btnPrepareTie");
+      const btnStartCountdown = document.getElementById("btnStartCountdown");
+      const btnReturnBingo = document.getElementById("btnReturnBingo");
+      const tieStatus = document.getElementById("tieStatus");
+      const tieResults = document.getElementById("tieResults");
+
+      const modalAntifraud = document.getElementById("modalAntifraud");
+      const antifraudBall = document.getElementById("antifraudBall");
+      const btnAntiSendNow = document.getElementById("btnAntiSendNow");
+      const btnAntiClose = document.getElementById("btnAntiClose");
+
+      const modalReset = document.getElementById("modalReset");
+      const btnResetCancel = document.getElementById("btnResetCancel");
+      const btnResetConfirm = document.getElementById("btnResetConfirm");
+
+      const modalUndo = document.getElementById("modalUndo");
+      const undoBallLabel = document.getElementById("undoBallLabel");
+      const btnUndoCancel = document.getElementById("btnUndoCancel");
+      const btnUndoConfirm = document.getElementById("btnUndoConfirm");
+
+      // Desbloqueio de áudio no primeiro gesto
+      document.addEventListener("pointerdown", function unlockOnce() {
+        audio.unlock();
+        document.removeEventListener("pointerdown", unlockOnce);
+      }, { passive: true });
+
+      function updateMuteButton() {
+        btnMute.textContent = audio.isMuted() ? "🔇 Mudo" : "🔊 Som";
+      }
+      updateMuteButton();
+
+      btnMute.addEventListener("click", function () {
+        audio.toggleMute();
+        updateMuteButton();
+      });
+
+      btnFullscreen.addEventListener("click", function () {
+        U.requestFullscreen();
+      });
+
+      // Abas
+      function switchTab(which) {
+        if (which === "tie" && pendingBall !== null) {
+          openAntifraud();
+          return;
+        }
+        tabBtnBoard.classList.toggle("active", which === "board");
+        tabBtnTie.classList.toggle("active", which === "tie");
+        tabBoard.classList.toggle("active", which === "board");
+        tabTie.classList.toggle("active", which === "tie");
+      }
+      tabBtnBoard.addEventListener("click", function () { switchTab("board"); });
+      tabBtnTie.addEventListener("click", function () { switchTab("tie"); });
+
+      // Constrói grade 1–75 uma única vez
+      const cellMap = {};
+      C.letters.forEach(function (letter) {
+        const pal = C.palette[letter];
+        const row = document.createElement("div");
+        row.className = "board-row";
+        const badge = document.createElement("div");
+        badge.className = "row-letter";
+        badge.style.background = pal.hex;
+        badge.textContent = letter;
+        row.appendChild(badge);
+        for (let n = pal.min; n <= pal.max; n++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cell";
+          btn.textContent = U.pad2(n);
+          btn.dataset.num = String(n);
+          btn.addEventListener("click", function () {
+            if (state.sorteadas.indexOf(n) !== -1) {
+              manualMsg.textContent = "A bola " + U.formatBall(n) + " já saiu no telão.";
+              return;
+            }
+            manualInput.value = String(n);
+            manualMsg.textContent = "";
+            manualInput.focus();
+          });
+          cellMap[n] = btn;
+          row.appendChild(btn);
+        }
+        boardContainer.appendChild(row);
+      });
+
+      // Inputs de participantes
+      function renderParticipantInputs() {
+        partCount.textContent = String(participantDraft.length);
+        namesGrid.innerHTML = "";
+        participantDraft.forEach(function (nome, idx) {
+          const wrap = document.createElement("div");
+          wrap.className = "name-item";
+          const lbl = document.createElement("span");
+          lbl.textContent = "Participante " + (idx + 1);
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.maxLength = 28;
+          inp.value = nome;
+          inp.placeholder = "Nome...";
+          inp.addEventListener("input", function () {
+            participantDraft[idx] = inp.value;
+            saveParticipantDraft();
+          });
+          wrap.appendChild(lbl);
+          wrap.appendChild(inp);
+          namesGrid.appendChild(wrap);
+        });
+      }
+      renderParticipantInputs();
+
+      btnMinus.addEventListener("click", function () {
+        if (participantDraft.length <= 2) return;
+        participantDraft.pop();
+        saveParticipantDraft();
+        renderParticipantInputs();
+      });
+
+      btnPlus.addEventListener("click", function () {
+        if (participantDraft.length >= 12) return;
+        participantDraft.push("Participante " + (participantDraft.length + 1));
+        saveParticipantDraft();
+        renderParticipantInputs();
+      });
+
+      // Helpers visuais da bola em prévia
+      function paintSphere(num, isPending) {
+        if (!num) {
+          previewBallEl.style.background = "radial-gradient(circle at 35% 30%, #475569, #1e293b 70%, #0f172a)";
+          previewBallEl.classList.remove("pending-ring");
+          prevLetter.textContent = "-";
+          prevLetter.style.color = "#475569";
+          prevNum.textContent = "--";
+          return;
+        }
+        const pal = U.getPalette(num);
+        previewBallEl.style.background = "radial-gradient(circle at 35% 30%, " + pal.light + ", " + pal.hex + " 62%, " + pal.dark + ")";
+        previewBallEl.classList.toggle("pending-ring", Boolean(isPending));
+        prevLetter.textContent = pal.letter;
+        prevLetter.style.color = pal.dark;
+        prevNum.textContent = U.pad2(num);
+      }
+
+      function paintHistory() {
+        const s = state.sorteadas;
+        totalOnBoard.textContent = "Total no telão: " + s.length;
+        const last = s.length >= 1 ? s[s.length - 1] : null;
+        const prev = s.length >= 2 ? s[s.length - 2] : null;
+
+        if (last) {
+          hist1Dot.style.background = U.getColor(last);
+          hist1Dot.textContent = U.pad2(last);
+          hist1Val.textContent = U.formatBall(last);
+        } else {
+          hist1Dot.style.background = "#334155";
+          hist1Dot.textContent = "---";
+          hist1Val.textContent = "Nenhuma";
+        }
+
+        if (prev) {
+          hist2Dot.style.background = U.getColor(prev);
+          hist2Dot.textContent = U.pad2(prev);
+          hist2Val.textContent = U.formatBall(prev);
+        } else {
+          hist2Dot.style.background = "#334155";
+          hist2Dot.textContent = "---";
+          hist2Val.textContent = "Nenhuma";
+        }
+      }
+
+      function renderBoard() {
+        const calledSet = {};
+        state.sorteadas.forEach(function (n) { calledSet[n] = true; });
+        for (let n = 1; n <= 75; n++) {
+          const el = cellMap[n];
+          el.className = "cell";
+          el.style.background = "";
+          if (calledSet[n]) {
+            el.classList.add("called");
+            el.style.background = U.getColor(n);
+          }
+          if (state.bolaAtual === n) {
+            el.classList.add("current");
+          }
+          if (pendingBall === n) {
+            el.classList.add("pending-cell");
+          }
+        }
+      }
+
+      function renderTiebreak() {
+        const d = state.desempate || {};
+        const parts = d.participantes || [];
+        if (d.status === "idle" || parts.length === 0) {
+          tieStatus.textContent = "Status: aguardando preparação (2 a 12 participantes).";
+          btnStartCountdown.disabled = true;
+          tieResults.innerHTML = "";
+          return;
+        }
+        if (d.status === "preparado") {
+          tieStatus.textContent = "Status: preparado com " + parts.length + " participantes. Clique em Iniciar Contagem (5s)!";
+          btnStartCountdown.disabled = false;
+        } else if (d.status === "contagem") {
+          tieStatus.textContent = "Status: contagem regressiva sincronizada em andamento...";
+          btnStartCountdown.disabled = true;
+        } else if (d.status === "revelado") {
+          const win = parts[d.vencedorIndice];
+          tieStatus.textContent = win
+            ? ("Status: VENCEDOR — " + win.nome + " com a pedra " + U.formatBall(win.numero) + "!")
+            : "Status: resultado revelado!";
+          btnStartCountdown.disabled = true;
+        }
+
+        tieResults.innerHTML = "";
+        parts.forEach(function (p, idx) {
+          const card = document.createElement("div");
+          card.className = "tie-card";
+          if (d.status === "revelado" && idx === d.vencedorIndice) {
+            card.classList.add("winner");
+          }
+          const nm = document.createElement("div");
+          nm.className = "p-name";
+          nm.textContent = (d.status === "revelado" && idx === d.vencedorIndice ? "🏆 " : "") + p.nome;
+          const num = document.createElement("div");
+          num.className = "p-num";
+          num.textContent = d.status === "revelado" ? U.formatBall(p.numero) : ("Pedra #" + (idx + 1) + " (oculta)");
+          if (d.status === "revelado" && p.numero) {
+            num.style.color = U.getPalette(p.numero).light;
+          }
+          card.appendChild(nm);
+          card.appendChild(num);
+          tieResults.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        // V6: se outro painel reiniciou a partida, descarta bola pendente/manual obsoleta
+        if (lastResetSeen !== null && state.resetToken !== lastResetSeen) {
+          setPendingBall(null);
+          manualInput.value = "";
+          manualMsg.textContent = "";
+        }
+        lastResetSeen = state.resetToken;
+
+        // Se a bola pendente já entrou em sorteadas (por outra aba/sync), limpa
+        if (pendingBall !== null && state.sorteadas.indexOf(pendingBall) !== -1) {
+          setPendingBall(null);
+        }
+
+        const total = state.sorteadas.length;
+        const remaining = 75 - total;
+        headerCount.textContent = total + " / 75";
+        remainingText.textContent = "Restantes: " + remaining + (remaining === 1 ? " bola" : " bolas");
+
+        if (state.modo === "desempate") {
+          modeBadge.textContent = "MODO: DESEMPATE";
+          modeBadge.classList.add("desempate");
+        } else {
+          modeBadge.textContent = "MODO: BINGO";
+          modeBadge.classList.remove("desempate");
+        }
+
+        if (!isSpinning) {
+          if (pendingBall !== null) {
+            paintSphere(pendingBall, true);
+            drawStatus.textContent = "Pendente de envio: " + U.formatBall(pendingBall);
+            drawStatus.classList.add("pending");
+            btnSend.disabled = false;
+          } else {
+            paintSphere(state.bolaAtual, false);
+            drawStatus.textContent = total === 75
+              ? "Todas as 75 bolas foram sorteadas!"
+              : (state.bolaAtual ? "No telão agora: " + U.formatBall(state.bolaAtual) : "Pronto para sortear");
+            drawStatus.classList.remove("pending");
+            btnSend.disabled = true;
+          }
+        }
+
+        btnUndo.disabled = total === 0 || pendingBall !== null;
+        paintHistory();
+        renderBoard();
+        renderTiebreak();
+        watchCountdownAutoReveal();
+      }
+
+      // Garante transição automática de contagem -> revelado usando serverTimeOffset
+      function watchCountdownAutoReveal() {
+        if (countdownTickTimer) {
+          clearInterval(countdownTickTimer);
+          countdownTickTimer = null;
+        }
+        const d = state.desempate || {};
+        if (d.status !== "contagem" || !d.iniciadoEm) return;
+
+        const targetRodada = d.rodadaId;
+        const endAt = d.iniciadoEm + (d.duracaoSegundos || 5) * 1000;
+        countdownTickTimer = setInterval(function () {
+          const leftMs = endAt - U.getServerNow();
+          if (leftMs <= 0) {
+            clearInterval(countdownTickTimer);
+            countdownTickTimer = null;
+            store.dispatch("REVEAL_TIEBREAK", { rodadaId: targetRodada });
+          } else {
+            tieStatus.textContent = "Status: revelação em " + Math.ceil(leftMs / 1000) + "s...";
+          }
+        }, 120);
+      }
+
+      // Modais
+      function openAntifraud() {
+        audio.playError();
+        antifraudBall.textContent = pendingBall ? U.formatBall(pendingBall) : "--";
+        modalAntifraud.classList.add("open");
+      }
+      function closeAntifraud() { modalAntifraud.classList.remove("open"); }
+
+      btnAntiClose.addEventListener("click", closeAntifraud);
+      btnAntiSendNow.addEventListener("click", function () {
+        closeAntifraud();
+        sendPendingToScreen();
+      });
+
+      function sendPendingToScreen() {
+        if (pendingBall === null || isSpinning) return;
+        const ballToSend = pendingBall;
+        setPendingBall(null);
+        manualInput.value = "";
+        manualMsg.textContent = "";
+        audio.playReveal(ballToSend);
+        store.dispatch("DRAW_SEND", { numero: ballToSend });
+      }
+
+      // Ações principais
+      function handleDraw() {
+        if (isSpinning) return;
+        if (pendingBall !== null) {
+          openAntifraud();
+          return;
+        }
+        const available = [];
+        for (let n = 1; n <= 75; n++) {
+          if (state.sorteadas.indexOf(n) === -1) available.push(n);
+        }
+        if (available.length === 0) {
+          drawStatus.textContent = "Fim de jogo: todas as 75 bolas já saíram!";
+          return;
+        }
+
+        isSpinning = true;
+        btnDraw.disabled = true;
+        btnSend.disabled = true;
+        drawStatus.textContent = "Sorteando...";
+        drawStatus.classList.add("pending");
+        audio.playRoulette(520);
+
+        const picked = U.drawUniqueStones(1, state.sorteadas)[0];
+        let ticks = 0;
+        const spin = setInterval(function () {
+          ticks++;
+          const temp = available[Math.floor(Math.random() * available.length)];
+          paintSphere(temp, true);
+          if (ticks >= 10) {
+            clearInterval(spin);
+            isSpinning = false;
+            btnDraw.disabled = false;
+            setPendingBall(picked);
+            renderAll();
+          }
+        }, 52);
+      }
+
+      btnDraw.addEventListener("click", handleDraw);
+      btnSend.addEventListener("click", sendPendingToScreen);
+
+      btnManualPreview.addEventListener("click", function () {
+        if (isSpinning) return;
+        if (pendingBall !== null) {
+          openAntifraud();
+          return;
+        }
+        const raw = parseInt(manualInput.value, 10);
+        if (isNaN(raw) || raw < 1 || raw > 75) {
+          manualMsg.textContent = "Digite um número válido entre 1 e 75.";
+          return;
+        }
+        if (state.sorteadas.indexOf(raw) !== -1) {
+          manualMsg.textContent = "A bola " + U.formatBall(raw) + " já foi enviada ao telão.";
+          return;
+        }
+        manualMsg.textContent = "";
+        audio.playTick();
+        setPendingBall(raw);
+        renderAll();
+      });
+
+      // Desfazer
+      btnUndo.addEventListener("click", function () {
+        if (pendingBall !== null) {
+          openAntifraud();
+          return;
+        }
+        if (!state.sorteadas.length) return;
+        undoBallLabel.textContent = U.formatBall(state.sorteadas[state.sorteadas.length - 1]);
+        modalUndo.classList.add("open");
+      });
+      btnUndoCancel.addEventListener("click", function () { modalUndo.classList.remove("open"); });
+      btnUndoConfirm.addEventListener("click", function () {
+        modalUndo.classList.remove("open");
+        const last = state.sorteadas.length ? state.sorteadas[state.sorteadas.length - 1] : null;
+        if (last !== null) {
+          store.dispatch("UNDO", { expectedLast: last });
+        }
+      });
+
+      // Reiniciar
+      btnReset.addEventListener("click", function () { modalReset.classList.add("open"); });
+      btnResetCancel.addEventListener("click", function () { modalReset.classList.remove("open"); });
+      btnResetConfirm.addEventListener("click", function () {
+        modalReset.classList.remove("open");
+        setPendingBall(null);
+        manualInput.value = "";
+        manualMsg.textContent = "";
+        store.dispatch("RESET", {});
+      });
+
+      // Desempate
+      btnPrepareTie.addEventListener("click", function () {
+        if (pendingBall !== null) {
+          openAntifraud();
+          return;
+        }
+        const names = participantDraft.map(function (n, i) {
+          return String(n || "").trim() || ("Participante " + (i + 1));
+        });
+        const stones = U.drawUniqueStones(names.length, []);
+        const participantes = names.map(function (nome, i) {
+          return { nome: nome, numero: stones[i] };
+        });
+        store.dispatch("PREPARE_TIEBREAK", { participantes: participantes, duracaoSegundos: 5 });
+      });
+
+      btnStartCountdown.addEventListener("click", function () {
+        if (pendingBall !== null) {
+          openAntifraud();
+          return;
+        }
+        const d = state.desempate || {};
+        if (!d.participantes || d.participantes.length < 2) return;
+        store.dispatch("START_COUNTDOWN", { iniciadoEm: U.getServerNow(), duracaoSegundos: 5 });
+      });
+
+      btnReturnBingo.addEventListener("click", function () {
+        if (pendingBall !== null) {
+          openAntifraud();
+          return;
+        }
+        store.dispatch("RETURN_BINGO", {});
+        switchTab("board");
+      });
+
+      // Diagnóstico da fila offline
+      btnForceSync.addEventListener("click", function () { store.flushQueue(); });
+      btnClearQueue.addEventListener("click", function () {
+        if (window.confirm("Descartar " + store.getQueueLength() + " ação(ões) ainda não enviadas ao telão? Isso não pode ser desfeito.")) {
+          store.clearQueue();
+        }
+      });
+
+      // Atalhos de teclado: S = Sortear, Enter = Enviar para o Telão
+      document.addEventListener("keydown", function (ev) {
+        if (ev.repeat) return; // V6: segurar a tecla não dispara sorteios/alertas em sequência
+        const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea") return;
+        if (modalAntifraud.classList.contains("open") || modalReset.classList.contains("open") || modalUndo.classList.contains("open")) {
+          return;
+        }
+        if (ev.key === "s" || ev.key === "S") {
+          ev.preventDefault();
+          handleDraw();
+        } else if (ev.key === "Enter" && pendingBall !== null) {
+          ev.preventDefault();
+          sendPendingToScreen();
+        }
+      });
+
+      // Listeners da store
+      const netBanner = document.getElementById("netBanner");
+      function paintBanner(st) {
+        const grace = st.browserOnline && !st.error && (Date.now() - bootAt) < 5000;
+        if (st.firebaseConnected) {
+          if (st.queueLength > 0) {
+            netBanner.className = "net-banner syncing";
+            netBanner.textContent = "🔄 Sincronizando " + st.queueLength + " ação(ões) com o telão...";
+            netBanner.hidden = false;
+          } else {
+            netBanner.hidden = true;
+          }
+        } else if (!grace) {
+          netBanner.className = "net-banner";
+          netBanner.textContent = (st.browserOnline ? "⚠️ SEM CONEXÃO COM O FIREBASE — " : "⚠️ SEM INTERNET — ") +
+            "o sorteio continua funcionando; as ações ficam na fila (" + st.queueLength + ") e o telão só atualiza quando a conexão voltar.";
+          netBanner.hidden = false;
+        }
+      }
+      setTimeout(function () { paintBanner(store.getStatus()); }, 5200);
+
+      window.addEventListener("beforeunload", function (ev) {
+        if (store.getQueueLength() > 0 || pendingBall !== null) {
+          ev.preventDefault();
+          ev.returnValue = "";
+        }
+      });
+
+      store.onStatus(function (st) {
+        paintBanner(st);
+        if (st.firebaseConnected) {
+          connDot.className = "dot online";
+          connText.textContent = "Online";
+        } else if (!st.browserOnline) {
+          connDot.className = "dot";
+          connText.textContent = "Offline (fila ativa)";
+        } else {
+          connDot.className = "dot";
+          connText.textContent = st.error ? "Modo local" : "Conectando...";
+        }
+        syncInfo.textContent = "Offline-First (4 camadas) • Fila pendente: " + st.queueLength + (st.flushing ? " (enviando...)" : "") + (st.error ? " • " + st.error : "");
+        btnClearQueue.style.display = st.queueLength > 0 ? "inline-block" : "none";
+      });
+
+      store.onState(function (nextState) {
+        state = nextState;
+        renderAll();
+      });
+
+      // Mantém foco visual consistente ao voltar de fullscreen
+      document.addEventListener("fullscreenchange", function () {
+        btnFullscreen.textContent = U.isFullscreen() ? "🗗 Sair Tela Cheia" : "⛶ Tela cheia";
+      });
+    })();
+  </script>
+</body>
+</html>

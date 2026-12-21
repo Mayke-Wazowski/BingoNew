@@ -1,0 +1,26 @@
+{
+  "name": "BINGO 75 — Sistema em Tempo Real V6",
+  "short_name": "BINGO 75 V6",
+  "description": "Sistema de Bingo 75 bolas sincronizado em tempo real via Firebase com suporte offline-first e modo desempate M.Ganhadores.",
+  "start_url": "./index-V6.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090e1a",
+  "theme_color": "#0f172a",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon-V6.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-V6.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

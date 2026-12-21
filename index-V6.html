@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>BINGO 75 V6 — Sistema em Tempo Real</title>
+  <link rel="manifest" href="./manifest-V6.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon-V6.svg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #070b14;
+      --card: #111827;
+      --card-2: #162033;
+      --border: #26334a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #172554 0%, #070b14 55%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 18px 40px;
+      flex: 1;
+    }
+    .hero {
+      text-align: center;
+      padding: 24px 16px 26px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.78));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      margin-bottom: 22px;
+    }
+    .balls-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .mini-ball {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.35rem;
+      color: #fff;
+      box-shadow: inset -4px -5px 10px rgba(0,0,0,0.38), inset 4px 4px 8px rgba(255,255,255,0.28), 0 6px 14px rgba(0,0,0,0.45);
+    }
+    .b-col { background: #2563eb; }
+    .i-col { background: #dc2626; }
+    .n-col { background: #16a34a; }
+    .g-col { background: #d97706; }
+    .o-col { background: #9333ea; }
+    .title-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .ver-badge {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .subtitle {
+      color: var(--muted);
+      max-width: 680px;
+      margin: 10px auto 18px;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.offline { background: var(--amber); }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #3b82f6;
+    }
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.48;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-gold { background: #b45309; }
+    .btn-slate { background: #1e293b; border: 1px solid #334155; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .step {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .step strong {
+      display: block;
+      color: var(--gold);
+      margin-bottom: 4px;
+      font-size: 0.93rem;
+    }
+    .step span {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+    code {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #bae6fd;
+      font-size: 0.84em;
+    }
+    footer {
+      text-align: center;
+      padding: 16px;
+      color: #64748b;
+      font-size: 0.83rem;
+      border-top: 1px solid rgba(38, 51, 74, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="balls-row">
+        <div class="mini-ball b-col">B</div>
+        <div class="mini-ball i-col">I</div>
+        <div class="mini-ball n-col">N</div>
+        <div class="mini-ball g-col">G</div>
+        <div class="mini-ball o-col">O</div>
+      </div>
+      <div class="title-line">
+        <h1>BINGO 75</h1>
+        <span class="ver-badge">V6</span>
+      </div>
+      <p class="subtitle">
+        Sistema sincronizado em tempo real via Firebase Realtime Database com arquitetura
+        <strong>offline-first em 4 camadas</strong> (localStorage, IndexedDB, fila FIFO persistente e
+        <code>transaction()</code> idempotente), PWA instalável e modo M.Ganhadores integrado.
+      </p>
+      <div class="status-strip">
+        <span class="pill"><span id="connDot" class="dot"></span><span id="connText">Conectando ao Firebase...</span></span>
+        <span class="pill">Projeto: <code>bingo-f3c70</code></span>
+        <span class="pill">Sorteadas: <strong id="countLabel">0 / 75</strong></span>
+        <span class="pill">Bola atual: <strong id="currentLabel">--</strong></span>
+        <span class="pill" id="queuePill" style="display:none;border-color:#f59e0b;color:#fde68a;">Fila pendente: <strong id="queueCount">0</strong></span>
+      </div>
+    </section>
+
+    <section class="cards">
+      <article class="card">
+        <div>
+          <h2>🎛️ Painel de Controle</h2>
+          <p>Tela do apresentador com sorteio aleatório, pré-visualização, trava antifraude, histórico das 2 últimas bolas, envio manual (globo físico), desfazer seguro e controle do desempate M.Ganhadores.</p>
+        </div>
+        <a class="btn" href="./controle-V6.html">Abrir controle-V6.html →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <h2>📺 Telão / Projetor</h2>
+          <p>Layout clássico da 1ª versão: bola gigante à esquerda e grade B-I-N-G-O iluminada à direita no desktop/TV Box (e coluna vertical fluida no celular), áudio sintetizado e overlay de desempate.</p>
+        </div>
+        <a class="btn btn-slate" href="./telao-V6.html">Abrir telao-V6.html →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <h2>🏆 Desempate (M.Ganhadores)</h2>
+          <p>Versão dedicada da disputa de Pedra Maior (2 a 12 participantes), com números únicos, contagem regressiva sincronizada pelo servidor (5s), revelação simultânea e confetes.</p>
+        </div>
+        <a class="btn btn-gold" href="./desempate-V6.html">Abrir desempate-V6.html →</a>
+      </article>
+    </section>
+
+    <section class="steps">
+      <div class="step">
+        <strong>1. Configuração Firebase</strong>
+        <span>Credenciais centralizadas em <code>config-V6.js</code> no nó <code>bingo_evento</code>. Confira se o <code>apiKey</code> está completo (39 caracteres) no Console do Firebase e publique <code>regras-firebase-V6.json</code>.</span>
+      </div>
+      <div class="step">
+        <strong>2. Uso no Dia do Evento</strong>
+        <span>Abra <code>telao-V6.html</code> na TV Box ou projetor, clique uma vez na tela para ativar o áudio e toque em <strong>Tela Cheia</strong>. Controle tudo pelo tablet/celular via <code>controle-V6.html</code>.</span>
+      </div>
+      <div class="step">
+        <strong>3. Hospedagem GitHub Pages</strong>
+        <span>Suba os arquivos na raiz do repositório e ative <strong>Settings → Pages → Branch: main / (root)</strong>. O <code>sw-V6.js</code> mantém o app acessível mesmo se a internet oscilar.</span>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    BINGO 75 <strong>V6</strong> • Sincronização em tempo real (Firebase Realtime Database • <code>bingo_evento</code>) • Offline-First PWA
+  </footer>
+  <script src="./config-V6.js"></script>
+  <script>
+    (function () {
+      const U = window.BINGO_UTILS;
+      U.registerServiceWorker();
+      const store = U.createSyncStore();
+
+      const connDot = document.getElementById("connDot");
+      const connText = document.getElementById("connText");
+      const countLabel = document.getElementById("countLabel");
+      const currentLabel = document.getElementById("currentLabel");
+      const queuePill = document.getElementById("queuePill");
+      const queueCount = document.getElementById("queueCount");
+
+      store.onStatus(function (st) {
+        if (st.firebaseConnected) {
+          connDot.className = "dot online";
+          connText.textContent = "Firebase Online";
+        } else if (!st.browserOnline) {
+          connDot.className = "dot offline";
+          connText.textContent = "Sem internet (cache local ativo)";
+        } else {
+          connDot.className = "dot offline";
+          connText.textContent = st.error ? "Modo local (verifique Firebase)" : "Conectando ao Firebase...";
+        }
+        if (st.queueLength > 0) {
+          queuePill.style.display = "inline-flex";
+          queueCount.textContent = String(st.queueLength);
+        } else {
+          queuePill.style.display = "none";
+        }
+      });
+
+      store.onState(function (state) {
+        countLabel.textContent = state.sorteadas.length + " / 75";
+        currentLabel.textContent = state.bolaAtual ? U.formatBall(state.bolaAtual) : "--";
+      });
+    })();
+  </script>
+</body>
+</html>

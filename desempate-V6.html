@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>BINGO 75 V6 — Desempate (M.Ganhadores)</title>
+  <link rel="manifest" href="./manifest-V6.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon-V6.svg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #070b14;
+      --panel: #111827;
+      --border: #26334a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #2e1065 0%, #070b14 55%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: rgba(11, 17, 32, 0.92);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.15rem; font-weight: 900; color: var(--gold); }
+    .ver {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(251,191,36,0.14);
+    }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #172133; border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .hdr-btn {
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      border-radius: 9px; padding: 6px 11px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; text-decoration: none;
+    }
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .panel {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .top-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .stepper {
+      display: inline-flex; align-items: center;
+      background: #0b1120; border: 1px solid #334155; border-radius: 10px; overflow: hidden;
+    }
+    .stepper button {
+      width: 40px; height: 40px; background: #1e293b; color: #fff; border: none;
+      font-size: 1.25rem; font-weight: 900; cursor: pointer;
+    }
+    .stepper span { min-width: 40px; text-align: center; font-weight: 900; font-size: 1.05rem; }
+    .names-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .name-card {
+      background: #0d1526; border: 1px solid var(--border); border-radius: 10px; padding: 9px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .name-card span { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+    .name-card input {
+      background: #111827; border: 1px solid #334155; border-radius: 8px; color: #fff;
+      padding: 8px 10px; font-size: 0.92rem;
+    }
+    .actions {
+      display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .btn {
+      flex: 1 1 200px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); }
+    .btn-slate { background: #1e293b; border: 1px solid #334155; }
+
+    .arena {
+      text-align: center;
+      padding: 22px 16px;
+    }
+    .arena-status { font-size: 1.05rem; color: #cbd5e1; margin-bottom: 12px; font-weight: 700; }
+    .countdown {
+      font-size: clamp(4.5rem, 14vw, 8.5rem);
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1;
+      text-shadow: 0 0 32px rgba(251,191,36,0.75);
+      margin-bottom: 14px;
+      display: none;
+    }
+    .countdown.show { display: block; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .p-card {
+      background: #0d1526;
+      border: 2px solid #26334a;
+      border-radius: 16px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .p-card.winner {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(180,83,9,0.34), rgba(13,21,38,0.95));
+      box-shadow: 0 0 26px rgba(251,191,36,0.5);
+    }
+    .p-name { font-weight: 800; font-size: 1rem; word-break: break-word; }
+    .stone {
+      width: 78px; height: 78px; border-radius: 50%;
+      background: #1e293b; border: 3px solid #334155;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.9rem; color: #94a3b8;
+      box-shadow: inset -6px -7px 14px rgba(0,0,0,0.45), inset 4px 4px 10px rgba(255,255,255,0.2);
+    }
+    .stone.revealed { color: #fff; border-color: rgba(255,255,255,0.42); }
+    .stone small { font-size: 0.72rem; line-height: 1; }
+    .stone span { font-size: 1.65rem; line-height: 1; }
+    .winner-msg {
+      margin-top: 18px;
+      font-size: clamp(1.2rem, 3vw, 1.9rem);
+      font-weight: 900;
+      color: #fde68a;
+      display: none;
+    }
+    .winner-msg.show { display: block; }
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🏆 BINGO 75 — DESEMPATE (M.GANHADORES)</h1>
+      <span class="ver">V6</span>
+    </div>
+    <div class="hdr-actions">
+      <span class="pill"><span id="connDot" class="dot"></span><span id="connText">Conectando...</span></span>
+      <button id="btnMute" class="hdr-btn" type="button">🔊 Som</button>
+      <button id="btnFullscreen" class="hdr-btn" type="button">⛶ Tela Cheia</button>
+      <a class="hdr-btn" href="./controle-V6.html">🎛️ Controle</a>
+      <a class="hdr-btn" href="./telao-V6.html">📺 Telão</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="top-bar">
+        <div style="font-size:0.9rem;color:var(--muted);">
+          Sincroniza diretamente com o nó <code>bingo_evento/desempate</code> no Firebase.
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <strong style="font-size:0.92rem;">Participantes (2–12):</strong>
+          <div class="stepper">
+            <button id="btnMinus" type="button">−</button>
+            <span id="partCount">2</span>
+            <button id="btnPlus" type="button">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="namesGrid" class="names-grid"></div>
+
+      <div class="actions">
+        <button id="btnPrepare" class="btn btn-purple" type="button">⚙️ Preparar Desempate</button>
+        <button id="btnCountdown" class="btn btn-gold" type="button" disabled>⏱️ Iniciar Contagem (5s)</button>
+        <button id="btnReturn" class="btn btn-slate" type="button">← Voltar Telão ao Bingo</button>
+      </div>
+    </section>
+
+    <section class="panel arena">
+      <div id="arenaStatus" class="arena-status">Configure os nomes acima e clique em <strong>Preparar Desempate</strong>.</div>
+      <div id="countdownEl" class="countdown">5</div>
+      <div id="cardsGrid" class="cards"></div>
+      <div id="winnerMsg" class="winner-msg"></div>
+    </section>
+  </main>
+
+  <canvas id="confettiCanvas"></canvas>
+  <script src="./config-V6.js"></script>
+  <script>
+    (function () {
+      const C = window.BINGO_CONFIG;
+      const U = window.BINGO_UTILS;
+      U.registerServiceWorker();
+
+      const store = U.createSyncStore();
+      const audio = U.createAudioEngine("desempate");
+      const confetti = U.createConfettiEngine(document.getElementById("confettiCanvas"));
+
+      const connDot = document.getElementById("connDot");
+      const connText = document.getElementById("connText");
+      const btnMute = document.getElementById("btnMute");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const btnMinus = document.getElementById("btnMinus");
+      const btnPlus = document.getElementById("btnPlus");
+      const partCount = document.getElementById("partCount");
+      const namesGrid = document.getElementById("namesGrid");
+      const btnPrepare = document.getElementById("btnPrepare");
+      const btnCountdown = document.getElementById("btnCountdown");
+      const btnReturn = document.getElementById("btnReturn");
+      const arenaStatus = document.getElementById("arenaStatus");
+      const countdownEl = document.getElementById("countdownEl");
+      const cardsGrid = document.getElementById("cardsGrid");
+      const winnerMsg = document.getElementById("winnerMsg");
+
+      let draft = (function () {
+        try {
+          const parsed = JSON.parse(U.safeStorageGet(localStorage, C.storageKeys.participantsDraft, "null"));
+          if (Array.isArray(parsed) && parsed.length >= 2 && parsed.length <= 12) return parsed;
+        } catch (e) {}
+        return ["Participante 1", "Participante 2"];
+      })();
+
+      function saveDraft() {
+        U.safeStorageSet(localStorage, C.storageKeys.participantsDraft, JSON.stringify(draft));
+      }
+
+      let countdownTimer = null;
+      let lastBeep = -1;
+      let lastStatus = "idle";
+      let lastRodada = -1;
+      let lastFinalRodada = -1;
+      let currentState = store.getState();
+
+      document.addEventListener("pointerdown", function once() {
+        audio.unlock();
+        document.removeEventListener("pointerdown", once);
+      }, { passive: true });
+
+      function updateMute() { btnMute.textContent = audio.isMuted() ? "🔇 Mudo" : "🔊 Som"; }
+      updateMute();
+      btnMute.addEventListener("click", function () { audio.toggleMute(); updateMute(); });
+      btnFullscreen.addEventListener("click", function () { U.requestFullscreen(); });
+
+      function renderInputs() {
+        partCount.textContent = String(draft.length);
+        namesGrid.innerHTML = "";
+        draft.forEach(function (nm, i) {
+          const wrap = document.createElement("div");
+          wrap.className = "name-card";
+          const lbl = document.createElement("span");
+          lbl.textContent = "Participante " + (i + 1);
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.maxLength = 28;
+          inp.value = nm;
+          inp.addEventListener("input", function () {
+            draft[i] = inp.value;
+            saveDraft();
+          });
+          wrap.appendChild(lbl);
+          wrap.appendChild(inp);
+          namesGrid.appendChild(wrap);
+        });
+      }
+      renderInputs();
+
+      btnMinus.addEventListener("click", function () {
+        if (draft.length <= 2) return;
+        draft.pop();
+        saveDraft();
+        renderInputs();
+      });
+      btnPlus.addEventListener("click", function () {
+        if (draft.length >= 12) return;
+        draft.push("Participante " + (draft.length + 1));
+        saveDraft();
+        renderInputs();
+      });
+
+      btnPrepare.addEventListener("click", function () {
+        const names = draft.map(function (n, i) {
+          return String(n || "").trim() || ("Participante " + (i + 1));
+        });
+        const stones = U.drawUniqueStones(names.length, []);
+        const participantes = names.map(function (nome, i) {
+          return { nome: nome, numero: stones[i] };
+        });
+        store.dispatch("PREPARE_TIEBREAK", { participantes: participantes, duracaoSegundos: 5 });
+      });
+
+      btnCountdown.addEventListener("click", function () {
+        const d = currentState.desempate || {};
+        if (!d.participantes || d.participantes.length < 2) return;
+        store.dispatch("START_COUNTDOWN", { iniciadoEm: U.getServerNow(), duracaoSegundos: 5 });
+      });
+
+      btnReturn.addEventListener("click", function () {
+        store.dispatch("RETURN_BINGO", {});
+      });
+
+      function stopTimer() {
+        if (countdownTimer) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
+        lastBeep = -1;
+      }
+
+      store.onStatus(function (st) {
+        if (st.firebaseConnected) {
+          connDot.className = "dot online";
+          connText.textContent = "Online";
+        } else if (!st.browserOnline) {
+          connDot.className = "dot";
+          connText.textContent = "Offline (local)";
+        } else {
+          connDot.className = "dot";
+          connText.textContent = st.error ? "Modo local" : "Conectando...";
+        }
+      });
+
+      store.onState(function (state) {
+        currentState = state;
+        const d = state.desempate || {};
+        const parts = d.participantes || [];
+        cardsGrid.innerHTML = "";
+
+        if (!parts.length || d.status === "idle") {
+          stopTimer();
+          confetti.stop();
+          countdownEl.classList.remove("show");
+          winnerMsg.classList.remove("show");
+          btnCountdown.disabled = true;
+          arenaStatus.innerHTML = "Configure os nomes acima e clique em <strong>Preparar Desempate</strong>.";
+          lastStatus = "idle";
+          return;
+        }
+
+        parts.forEach(function (p, i) {
+          const card = document.createElement("div");
+          card.className = "p-card";
+          const isWin = d.status === "revelado" && i === d.vencedorIndice;
+          if (isWin) card.classList.add("winner");
+
+          const name = document.createElement("div");
+          name.className = "p-name";
+          name.textContent = (isWin ? "🏆 " : "") + p.nome;
+
+          const stone = document.createElement("div");
+          stone.className = "stone";
+          if (d.status === "revelado" && p.numero) {
+            const pal = U.getPalette(p.numero);
+            stone.classList.add("revealed");
+            stone.style.background = "radial-gradient(circle at 32% 28%, " + pal.light + ", " + pal.hex + " 62%, " + pal.dark + ")";
+            stone.innerHTML = "<small>" + pal.letter + "</small><span>" + U.pad2(p.numero) + "</span>";
+          } else {
+            stone.textContent = "?";
+          }
+          card.appendChild(name);
+          card.appendChild(stone);
+          cardsGrid.appendChild(card);
+        });
+
+        if (d.status === "preparado") {
+          stopTimer();
+          confetti.stop();
+          countdownEl.classList.remove("show");
+          winnerMsg.classList.remove("show");
+          btnCountdown.disabled = false;
+          arenaStatus.textContent = "Pedras sorteadas em segredo! Clique em Iniciar Contagem (5s).";
+        } else if (d.status === "contagem" && d.iniciadoEm) {
+          btnCountdown.disabled = true;
+          winnerMsg.classList.remove("show");
+          countdownEl.classList.add("show");
+          arenaStatus.textContent = "Atenção! Revelando em...";
+          stopTimer();
+          const endAt = d.iniciadoEm + (d.duracaoSegundos || 5) * 1000;
+          const targetRodada = d.rodadaId;
+          countdownTimer = setInterval(function () {
+            const leftMs = endAt - U.getServerNow();
+            const left = Math.ceil(leftMs / 1000);
+            if (left > 0) {
+              countdownEl.textContent = String(left);
+              if (left !== lastBeep) {
+                lastBeep = left;
+                audio.playCountdownBeep(false);
+              }
+            } else {
+              countdownEl.textContent = "0";
+              stopTimer();
+              if (lastFinalRodada !== targetRodada) {
+                lastFinalRodada = targetRodada;
+                audio.playCountdownBeep(true);
+                store.dispatch("REVEAL_TIEBREAK", { rodadaId: targetRodada });
+              }
+            }
+          }, 90);
+        } else if (d.status === "revelado") {
+          stopTimer();
+          btnCountdown.disabled = true;
+          countdownEl.classList.remove("show");
+          const win = parts[d.vencedorIndice];
+          arenaStatus.textContent = "Resultado oficial revelado!";
+          if (win) {
+            winnerMsg.textContent = "🎉 VENCEDOR: " + win.nome + " (" + U.formatBall(win.numero) + ") 🎉";
+            winnerMsg.classList.add("show");
+          }
+          if (lastStatus !== "revelado" || lastRodada !== d.rodadaId) {
+            audio.playWinnerFanfare();
+            confetti.launch(6000);
+          }
+        }
+
+        lastStatus = d.status;
+        lastRodada = d.rodadaId;
+      });
+    })();
+  </script>
+</body>
+</html>

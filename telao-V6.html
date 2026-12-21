@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>BINGO 75 V6 — Telão / Projetor</title>
+  <link rel="manifest" href="./manifest-V6.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon-V6.svg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #050912;
+      --panel: #0e1628;
+      --border: #20304d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 22% 45%, #132040 0%, #050912 68%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .app {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    /* Cabeçalho compacto */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: rgba(8, 13, 25, 0.92);
+      border-bottom: 1px solid var(--border);
+      z-index: 15;
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .title {
+      font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #fff, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .ver {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(251,191,36,0.14);
+    }
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #111b31;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.78rem, 1.2vw, 0.95rem);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); }
+    .dot.online { background: var(--green); box-shadow: 0 0 9px var(--green); }
+    .hdr-btn {
+      background: #17243f;
+      color: #f8fafc;
+      border: 1px solid #2e4268;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: clamp(0.76rem, 1.1vw, 0.9rem);
+      cursor: pointer;
+    }
+    .hdr-btn:hover { background: #223458; }
+
+    /* LAYOUT CLÁSSICO DESKTOP / TV BOX (Bola gigante à esquerda + Grade B-I-N-G-O iluminada à direita) */
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(290px, 34%) minmax(0, 1fr);
+      gap: 18px;
+      padding: 16px 20px 18px;
+      min-height: 0;
+      min-width: 0;
+      height: 100%;
+    }
+
+    /* Painel Esquerdo: Bola Gigante */
+    .ball-panel {
+      background: linear-gradient(180deg, rgba(16, 25, 45, 0.92), rgba(9, 14, 26, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 0;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+    .ball-label {
+      font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .giant-ball-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 0;
+      padding: 6px 0;
+    }
+    .giant-ball {
+      width: min(100%, 360px, 44vh);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 32% 28%, #475569, #1e293b 64%, #0f172a 100%);
+      box-shadow:
+        inset -18px -22px 42px rgba(0, 0, 0, 0.48),
+        inset 14px 14px 30px rgba(255, 255, 255, 0.25),
+        0 24px 55px rgba(0, 0, 0, 0.65);
+      border: 6px solid rgba(255, 255, 255, 0.16);
+      position: relative;
+      transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease;
+    }
+    .giant-ball.pop {
+      animation: popBall 0.55s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes popBall {
+      0% { transform: scale(0.72) rotate(-8deg); }
+      60% { transform: scale(1.07) rotate(3deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .giant-inner {
+      width: 64%;
+      height: 64%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 0.95;
+      box-shadow: inset 0 5px 14px rgba(0,0,0,0.22);
+    }
+    .giant-letter {
+      font-size: clamp(2.1rem, 4.6vw, 4rem);
+      font-weight: 900;
+      color: #334155;
+    }
+    .giant-num {
+      font-size: clamp(3.4rem, 7.6vw, 6.8rem);
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .recent-box {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      text-align: center;
+    }
+    .recent-title {
+      font-size: clamp(0.75rem, 1.05vw, 0.92rem);
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .recent-list {
+      display: flex;
+      justify-content: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      min-height: 44px;
+    }
+    .recent-ball {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+      font-size: 0.9rem;
+      box-shadow: inset -4px -5px 9px rgba(0,0,0,0.4), inset 3px 3px 6px rgba(255,255,255,0.24), 0 4px 10px rgba(0,0,0,0.45);
+    }
+    .recent-ball small { font-size: 0.58rem; opacity: 0.92; }
+
+    /* Painel Direito: Grade B-I-N-G-O Iluminada */
+    .board-panel {
+      background: linear-gradient(180deg, rgba(14, 22, 40, 0.94), rgba(8, 13, 25, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+      min-width: 0;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+    .board-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: clamp(7px, 1.1vh, 12px);
+      min-height: 0;
+    }
+    .b-row {
+      display: grid;
+      grid-template-columns: clamp(46px, 5vw, 76px) repeat(15, minmax(0, 1fr));
+      gap: clamp(4px, 0.6vw, 8px);
+      min-height: 0;
+    }
+    .b-head {
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(1.25rem, 2.8vw, 2.5rem);
+      color: #fff;
+      box-shadow: inset 0 3px 8px rgba(255,255,255,0.24), 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .b-cell {
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(0.85rem, 1.85vw, 1.8rem);
+      color: rgba(100, 116, 139, 0.42);
+      font-variant-numeric: tabular-nums;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .b-cell.lit {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.26), 0 0 12px rgba(var(--cell-rgb, 255,255,255), 0.45);
+    }
+    .b-cell.current {
+      z-index: 3;
+      border: 3px solid var(--gold);
+      transform: scale(1.09);
+      animation: pulseGold 1.3s ease-in-out infinite;
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 14px rgba(251,191,36,0.75), inset 0 2px 8px rgba(255,255,255,0.35); }
+      50% { box-shadow: 0 0 28px rgba(251,191,36,1), inset 0 2px 10px rgba(255,255,255,0.48); }
+    }
+
+    [hidden] { display: none !important; }
+    .pill.warn { border-color: #f59e0b; color: #fde68a; background: #3a2a07; }
+
+    /* Aviso sutil de ativação de áudio */
+    .audio-hint {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--gold);
+      color: #fde68a;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      z-index: 25;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+    .audio-hint.hidden { display: none; }
+
+    /* Overlay integrado de DESEMPATE — M.GANHADORES */
+    .tie-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 25%, #2e1065 0%, #070b14 70%);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      overflow-y: auto;
+    }
+    .tie-overlay.open { display: flex; }
+    .tie-title {
+      font-size: clamp(1.5rem, 3.8vw, 3.2rem);
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 22px rgba(251, 191, 36, 0.5);
+      margin-bottom: 6px;
+    }
+    .tie-sub {
+      font-size: clamp(1rem, 1.8vw, 1.4rem);
+      color: #e2e8f0;
+      margin-bottom: 20px;
+    }
+    .countdown-num {
+      font-size: clamp(5rem, 16vw, 11rem);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+      text-shadow: 0 0 38px rgba(251, 191, 36, 0.85);
+      margin: 12px 0;
+      display: none;
+    }
+    .countdown-num.show { display: block; animation: countPop 0.9s ease infinite; }
+    @keyframes countPop {
+      0% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(0.92); opacity: 0.72; }
+    }
+    .tie-cards {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .t-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #334155;
+      border-radius: 18px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.35s ease, border-color 0.35s ease;
+    }
+    .t-card.winner {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(180,83,9,0.38), rgba(15,23,42,0.96));
+      transform: scale(1.07);
+      box-shadow: 0 0 32px rgba(251, 191, 36, 0.65);
+    }
+    .t-card .t-name {
+      font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+      font-weight: 800;
+      word-break: break-word;
+    }
+    .t-ball {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 2rem;
+      border: 3px solid #334155;
+      box-shadow: inset -6px -8px 16px rgba(0,0,0,0.45), inset 5px 5px 12px rgba(255,255,255,0.2);
+    }
+    .t-ball.revealed { color: #fff; border-color: rgba(255,255,255,0.45); }
+    .t-ball small { font-size: 0.78rem; line-height: 1; }
+    .t-ball span { font-size: 1.7rem; line-height: 1; }
+    .winner-banner {
+      margin-top: 18px;
+      font-size: clamp(1.2rem, 2.6vw, 2.2rem);
+      font-weight: 900;
+      color: #fde68a;
+      display: none;
+    }
+    .winner-banner.show { display: block; }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* MODO CELULAR (vertical fluido sem quebras / sem scroll horizontal) */
+    @media (max-width: 900px) {
+      html, body {
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: auto;
+        min-height: 100%;
+      }
+      .app {
+        height: auto;
+        min-height: 100vh;
+        grid-template-rows: auto auto;
+      }
+      .stage {
+        grid-template-columns: 1fr;
+        height: auto;
+        padding: 12px;
+        gap: 12px;
+      }
+      .ball-panel {
+        padding: 14px;
+        gap: 10px;
+      }
+      .giant-ball {
+        width: min(56vw, 210px);
+      }
+      .board-panel {
+        padding: 10px;
+      }
+      /* 5 colunas verticais B | I | N | G | O (15 linhas) — super nítido no celular! */
+      .board-grid {
+        grid-template-rows: none;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
+        height: auto;
+      }
+      .b-row {
+        grid-template-columns: 1fr;
+        grid-template-rows: 38px repeat(15, 34px);
+        gap: 4px;
+      }
+      .b-head { font-size: 1.15rem; border-radius: 8px; }
+      .b-cell { font-size: 0.92rem; border-radius: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="hdr-left">
+        <span class="title">BINGO 75</span>
+        <span class="ver">V6</span>
+      </div>
+      <div class="hdr-right">
+        <span id="netPill" class="pill warn" hidden>⚠ SEM INTERNET — exibindo o último estado recebido</span>
+        <span class="pill"><span id="connDot" class="dot"></span><span id="countPill">0 / 75</span></span>
+        <button id="btnMute" class="hdr-btn" type="button">🔊 Som</button>
+        <button id="btnFullscreen" class="hdr-btn" type="button">⛶ Tela Cheia</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- Esquerda: Bola gigante -->
+      <section class="ball-panel">
+        <div class="ball-label">Bola Atual</div>
+        <div class="giant-ball-wrap">
+          <div id="giantBall" class="giant-ball">
+            <div class="giant-inner">
+              <span id="giantLetter" class="giant-letter">-</span>
+              <span id="giantNum" class="giant-num">--</span>
+            </div>
+          </div>
+        </div>
+        <div class="recent-box">
+          <div class="recent-title">Últimas Sorteadas</div>
+          <div id="recentList" class="recent-list">
+            <span style="color:#64748b;font-size:0.86rem;">Aguardando sorteio...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Direita: Grade B-I-N-G-O iluminada -->
+      <section class="board-panel">
+        <div id="boardGrid" class="board-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="audioHint" class="audio-hint">🔊 Clique na tela para ativar o áudio</div>
+
+  <!-- Overlay Integrado: DESEMPATE — M.GANHADORES -->
+  <div id="tieOverlay" class="tie-overlay">
+    <div class="tie-title">🏆 DESEMPATE — M.GANHADORES</div>
+    <div id="tieSub" class="tie-sub">Disputa de Pedra Maior — Aguardando contagem...</div>
+    <div id="countdownNum" class="countdown-num">5</div>
+    <div id="tieCards" class="tie-cards"></div>
+    <div id="winnerBanner" class="winner-banner"></div>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+  <script src="./config-V6.js"></script>
+  <script>
+    (function () {
+      const C = window.BINGO_CONFIG;
+      const U = window.BINGO_UTILS;
+      U.registerServiceWorker();
+
+      const store = U.createSyncStore();
+      const audio = U.createAudioEngine("telao");
+      const confetti = U.createConfettiEngine(document.getElementById("confettiCanvas"));
+
+      const connDot = document.getElementById("connDot");
+      const countPill = document.getElementById("countPill");
+      const netPill = document.getElementById("netPill");
+      const bootAt = Date.now();
+
+      // V6: impede que a tela apague (Wake Lock) enquanto o telão estiver aberto
+      let wakeLock = null;
+      function requestWake() {
+        try {
+          if ("wakeLock" in navigator && document.visibilityState === "visible") {
+            navigator.wakeLock.request("screen").then(function (l) {
+              wakeLock = l;
+              l.addEventListener("release", function () { wakeLock = null; });
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      }
+      document.addEventListener("visibilitychange", function () { if (!wakeLock) requestWake(); });
+      document.addEventListener("pointerdown", function () { if (!wakeLock) requestWake(); }, { passive: true });
+      requestWake();
+      const btnMute = document.getElementById("btnMute");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const giantBall = document.getElementById("giantBall");
+      const giantLetter = document.getElementById("giantLetter");
+      const giantNum = document.getElementById("giantNum");
+      const recentList = document.getElementById("recentList");
+      const boardGrid = document.getElementById("boardGrid");
+      const audioHint = document.getElementById("audioHint");
+
+      const tieOverlay = document.getElementById("tieOverlay");
+      const tieSub = document.getElementById("tieSub");
+      const countdownNum = document.getElementById("countdownNum");
+      const tieCards = document.getElementById("tieCards");
+      const winnerBanner = document.getElementById("winnerBanner");
+
+      let lastRenderedBall = null;
+      let lastRenderedCount = -1;
+      let lastResetToken = null;
+      let lastTieStatus = "idle";
+      let lastRodadaId = -1;
+      let countdownTimer = null;
+      let lastBeepSec = -1;
+      let lastFinalRodada = -1;
+      let firstLoad = true;
+
+      // Constrói grade B-I-N-G-O 1..75
+      const cellMap = {};
+      C.letters.forEach(function (letter) {
+        const pal = C.palette[letter];
+        const row = document.createElement("div");
+        row.className = "b-row";
+        const head = document.createElement("div");
+        head.className = "b-head";
+        head.style.background = pal.hex;
+        head.textContent = letter;
+        row.appendChild(head);
+        for (let n = pal.min; n <= pal.max; n++) {
+          const cell = document.createElement("div");
+          cell.className = "b-cell";
+          cell.textContent = U.pad2(n);
+          cellMap[n] = cell;
+          row.appendChild(cell);
+        }
+        boardGrid.appendChild(row);
+      });
+
+      function updateMuteBtn() {
+        btnMute.textContent = audio.isMuted() ? "🔇 Mudo" : "🔊 Som";
+      }
+      updateMuteBtn();
+
+      function activateAudio() {
+        audio.unlock();
+        audioHint.classList.add("hidden");
+      }
+      audioHint.addEventListener("click", activateAudio);
+      document.addEventListener("pointerdown", function onceUnlock() {
+        activateAudio();
+        document.removeEventListener("pointerdown", onceUnlock);
+      }, { passive: true });
+
+      btnMute.addEventListener("click", function () {
+        audio.toggleMute();
+        updateMuteBtn();
+      });
+
+      btnFullscreen.addEventListener("click", function () {
+        U.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFullscreen.textContent = U.isFullscreen() ? "🗗 Sair" : "⛶ Tela Cheia";
+      });
+
+      function paintGiantBall(num, animate) {
+        if (!num) {
+          giantBall.style.background = "radial-gradient(circle at 32% 28%, #475569, #1e293b 64%, #0f172a 100%)";
+          giantLetter.textContent = "-";
+          giantLetter.style.color = "#475569";
+          giantNum.textContent = "--";
+          return;
+        }
+        const pal = U.getPalette(num);
+        giantBall.style.background = "radial-gradient(circle at 32% 28%, " + pal.light + ", " + pal.hex + " 58%, " + pal.dark + " 100%)";
+        giantLetter.textContent = pal.letter;
+        giantLetter.style.color = pal.dark;
+        giantNum.textContent = U.pad2(num);
+
+        if (animate) {
+          giantBall.classList.remove("pop");
+          void giantBall.offsetWidth;
+          giantBall.classList.add("pop");
+        }
+      }
+
+      function renderRecent(sorteadas) {
+        recentList.innerHTML = "";
+        if (!sorteadas.length) {
+          const sp = document.createElement("span");
+          sp.style.color = "#64748b";
+          sp.style.fontSize = "0.86rem";
+          sp.textContent = "Aguardando sorteio...";
+          recentList.appendChild(sp);
+          return;
+        }
+        const lastItems = sorteadas.slice(-5).reverse();
+        lastItems.forEach(function (n) {
+          const pal = U.getPalette(n);
+          const d = document.createElement("div");
+          d.className = "recent-ball";
+          d.style.background = "radial-gradient(circle at 32% 28%, " + pal.light + ", " + pal.hex + " 62%, " + pal.dark + ")";
+          d.innerHTML = "<small>" + pal.letter + "</small><span>" + U.pad2(n) + "</span>";
+          recentList.appendChild(d);
+        });
+      }
+
+      function clearCountdown() {
+        if (countdownTimer) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
+        lastBeepSec = -1;
+      }
+
+      function renderTieOverlay(state) {
+        const isTie = state.modo === "desempate";
+        tieOverlay.classList.toggle("open", isTie);
+        if (!isTie) {
+          clearCountdown();
+          confetti.stop();
+          countdownNum.classList.remove("show");
+          winnerBanner.classList.remove("show");
+          lastTieStatus = "idle";
+          return;
+        }
+
+        const d = state.desempate || {};
+        const parts = d.participantes || [];
+        tieCards.innerHTML = "";
+        parts.forEach(function (p, idx) {
+          const card = document.createElement("div");
+          card.className = "t-card";
+          const isWin = d.status === "revelado" && idx === d.vencedorIndice;
+          if (isWin) card.classList.add("winner");
+
+          const name = document.createElement("div");
+          name.className = "t-name";
+          name.textContent = (isWin ? "🏆 " : "") + p.nome;
+
+          const ball = document.createElement("div");
+          ball.className = "t-ball";
+          if (d.status === "revelado" && p.numero) {
+            const pal = U.getPalette(p.numero);
+            ball.classList.add("revealed");
+            ball.style.background = "radial-gradient(circle at 32% 28%, " + pal.light + ", " + pal.hex + " 62%, " + pal.dark + ")";
+            ball.innerHTML = "<small>" + pal.letter + "</small><span>" + U.pad2(p.numero) + "</span>";
+          } else {
+            ball.textContent = "?";
+          }
+          card.appendChild(name);
+          card.appendChild(ball);
+          tieCards.appendChild(card);
+        });
+
+        if (d.status === "preparado") {
+          clearCountdown();
+          confetti.stop();
+          countdownNum.classList.remove("show");
+          winnerBanner.classList.remove("show");
+          tieSub.textContent = "Disputa de Pedra Maior — Aguardando contagem...";
+        } else if (d.status === "contagem" && d.iniciadoEm) {
+          tieSub.textContent = "Revelação simultânea em...";
+          countdownNum.classList.add("show");
+          winnerBanner.classList.remove("show");
+          clearCountdown();
+          const endAt = d.iniciadoEm + (d.duracaoSegundos || 5) * 1000;
+          const targetRodada = d.rodadaId;
+          countdownTimer = setInterval(function () {
+            const left = Math.ceil((endAt - U.getServerNow()) / 1000);
+            if (left > 0) {
+              countdownNum.textContent = String(left);
+              if (left !== lastBeepSec) {
+                lastBeepSec = left;
+                audio.playCountdownBeep(false);
+              }
+            } else {
+              countdownNum.textContent = "0";
+              clearCountdown();
+              if (lastFinalRodada !== targetRodada) {
+                lastFinalRodada = targetRodada;
+                audio.playCountdownBeep(true);
+                // V6: se o painel de controle caiu/ficou offline, o telão revela sozinho
+                // (idempotente: só a primeira revelação da rodada tem efeito)
+                setTimeout(function () {
+                  const cur = store.getState().desempate || {};
+                  if (cur.status === "contagem" && cur.rodadaId === targetRodada) {
+                    store.dispatch("REVEAL_TIEBREAK", { rodadaId: targetRodada });
+                  }
+                }, 1200);
+              }
+            }
+          }, 90);
+        } else if (d.status === "revelado") {
+          clearCountdown();
+          countdownNum.classList.remove("show");
+          const win = parts[d.vencedorIndice];
+          tieSub.textContent = "Pedras reveladas!";
+          if (win) {
+            winnerBanner.textContent = "🎉 VENCEDOR: " + win.nome + " (" + U.formatBall(win.numero) + ") 🎉";
+            winnerBanner.classList.add("show");
+          }
+          if (lastTieStatus !== "revelado" || lastRodadaId !== d.rodadaId) {
+            audio.playWinnerFanfare();
+            confetti.launch(6000);
+          }
+        }
+
+        lastTieStatus = d.status;
+        lastRodadaId = d.rodadaId;
+      }
+
+      function paintNet(st) {
+        const grace = st.browserOnline && !st.error && (Date.now() - bootAt) < 5000;
+        connDot.className = st.firebaseConnected ? "dot online" : "dot";
+        netPill.hidden = st.firebaseConnected || grace;
+        netPill.textContent = st.browserOnline
+          ? "⚠ SEM CONEXÃO — exibindo o último estado recebido"
+          : "⚠ SEM INTERNET — exibindo o último estado recebido";
+      }
+      setTimeout(function () { paintNet(store.getStatus()); }, 5200);
+      store.onStatus(paintNet);
+
+      store.onState(function (state) {
+        const sorteadas = state.sorteadas || [];
+        const count = sorteadas.length;
+        const curr = state.bolaAtual;
+        const isReset = lastResetToken !== null && state.resetToken !== lastResetToken;
+        const isUndo = state.ultimaAcao === "undo" || (lastRenderedCount >= 0 && count < lastRenderedCount);
+        const isNewBall = !firstLoad && !isReset && !isUndo && curr !== null && curr !== lastRenderedBall && count >= lastRenderedCount;
+
+        // Recupera todas as bolas instantaneamente (zero perda mesmo após queda de sinal)
+        countPill.textContent = count + " / 75";
+        const calledMap = {};
+        sorteadas.forEach(function (n) { calledMap[n] = true; });
+        for (let n = 1; n <= 75; n++) {
+          const el = cellMap[n];
+          const pal = U.getPalette(n);
+          el.className = "b-cell";
+          el.style.background = "";
+          el.style.removeProperty("--cell-rgb");
+          if (calledMap[n]) {
+            el.classList.add("lit");
+            el.style.background = "linear-gradient(145deg, " + pal.light + ", " + pal.hex + " 65%, " + pal.dark + ")";
+            el.style.setProperty("--cell-rgb", pal.rgb);
+          }
+          if (curr === n) {
+            el.classList.add("current");
+          }
+        }
+
+        // Nunca dispara animação/som de sorteio ao desfazer ou reiniciar
+        paintGiantBall(curr, isNewBall);
+        if (isNewBall) {
+          audio.playRoulette(360);
+          setTimeout(function () { audio.playReveal(curr); }, 260);
+        }
+
+        renderRecent(sorteadas);
+        renderTieOverlay(state);
+
+        lastRenderedBall = curr;
+        lastRenderedCount = count;
+        lastResetToken = state.resetToken;
+        firstLoad = false;
+      });
+    })();
+  </script>
+</body>
+</html>

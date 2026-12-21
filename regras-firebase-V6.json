@@ -1,0 +1,79 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "bingo_evento": {
+      ".read": true,
+      ".write": "newData.exists() && (!data.exists() || newData.child('resetToken').val() >= data.child('resetToken').val())",
+      ".validate": "newData.hasChildren(['modo', 'ultimaAtualizacao', 'resetToken'])",
+      "modo": {
+        ".validate": "newData.isString() && (newData.val() === 'bingo' || newData.val() === 'desempate')"
+      },
+      "bolaAtual": {
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 75"
+      },
+      "sorteadas": {
+        ".validate": "newData.numChildren() <= 75",
+        "$i": {
+          ".validate": "$i.matches(/^[0-9]+$/) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 75"
+        }
+      },
+      "ultimaAtualizacao": {
+        ".validate": "newData.isNumber()"
+      },
+      "resetToken": {
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      },
+      "ultimaAcao": {
+        ".validate": "newData.isString() && newData.val().length <= 30"
+      },
+      "appliedOps": {
+        ".validate": "newData.numChildren() <= 80",
+        "$i": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        }
+      },
+      "desempate": {
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'idle' || newData.val() === 'preparado' || newData.val() === 'contagem' || newData.val() === 'revelado')"
+        },
+        "participantes": {
+          ".validate": "newData.numChildren() <= 12",
+          "$i": {
+            ".validate": "$i.matches(/^([0-9]|1[01])$/) && newData.hasChildren(['nome'])",
+            "nome": {
+              ".validate": "newData.isString() && newData.val().length <= 28"
+            },
+            "numero": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 75"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "vencedorIndice": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 11"
+        },
+        "vencedorNumero": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 75"
+        },
+        "iniciadoEm": {
+          ".validate": "newData.isNumber()"
+        },
+        "duracaoSegundos": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30"
+        },
+        "rodadaId": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  }
+}
