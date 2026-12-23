@@ -377,7 +377,7 @@
       }
 
       case "RETURN_BINGO": {
-        if (next.modo !== "bingo") {
+        if (next.modo !== "bingo" || next.desempate.status !== "idle") {
           next.modo = "bingo";
           next.ultimaAcao = "return_bingo";
         } else {
@@ -389,6 +389,14 @@
       default:
         effective = false;
         break;
+    }
+
+    // Sempre que o telão estiver (ou voltar) no bingo normal, o desempate é encerrado de vez:
+    // contagem/revelação atrasadas (do telão ou de outro painel) não puxam mais para o desempate.
+    if (next.modo === "bingo" && next.desempate && next.desempate.status !== "idle") {
+      const keepRound = next.desempate.rodadaId || 0;
+      next.desempate = defaultState().desempate;
+      next.desempate.rodadaId = keepRound;
     }
 
     if (!effective) {

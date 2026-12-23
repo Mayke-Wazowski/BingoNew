@@ -27,3 +27,11 @@ Mesmo layout do V5. Correções de bugs, segurança e funcionamento offline. Com
 - Telão e controle em **aparelhos diferentes** só sincronizam com Internet/Firebase; sem rede, cada aparelho opera sozinho (fila é enviada ao voltar).
 - Sem login, as regras não impedem alguém com a URL de gravar dados *válidos*. Para segurança real: Firebase Authentication anônima + App Check.
 - As pedras do desempate ficam no banco até a revelação (visíveis a quem inspecionar a rede).
+
+---
+## Atualização final (desempate seguro + offline reforçado)
+- **Pop-up ao sair do desempate:** "Voltar ao Bingo?" (Ficar no desempate / Voltar ao Bingo). Vale no controle e na tela dedicada. Esc ou toque fora cancela.
+- **Pop-up ao entrar:** "Abrir desempate no telão?" evita troca acidental do telão ao vivo.
+- **Saída sempre liberada:** funciona antes, durante e depois da contagem, e mesmo com bola pendente (a bola continua pendente e pode ser enviada depois).
+- **Corrigido:** sair no meio da contagem fazia o telão ser puxado de volta ao desempate cerca de 5 s depois. Agora, ao voltar ao bingo (ou enviar uma bola), o desempate é encerrado de vez.
+- **Sem Internet:** a página abre na hora; bolas ficam salvas no aparelho (controle e telão) e sincronizam sozinhas quando a conexão volta, sem perder nada.

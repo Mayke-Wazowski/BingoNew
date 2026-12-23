@@ -738,6 +738,29 @@
       </div>
     </div>
   </div>
+  <!-- Modal Voltar ao Bingo -->
+  <div id="modalReturn" class="modal-backdrop">
+    <div class="modal">
+      <h3>← Voltar ao Bingo?</h3>
+      <p>O telão vai sair do desempate e voltar para a tela normal do bingo. O desempate em andamento será cancelado. Nenhuma bola sorteada é perdida.</p>
+      <div class="modal-actions">
+        <button id="btnReturnCancel" class="act btn-ghost" type="button">Ficar no desempate</button>
+        <button id="btnReturnConfirm" class="act btn-send" type="button">Voltar ao Bingo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Entrar no Desempate -->
+  <div id="modalTieEnter" class="modal-backdrop">
+    <div class="modal">
+      <h3>🏆 Abrir desempate no telão?</h3>
+      <p>O telão vai trocar para a tela de desempate (M.Ganhadores). Você poderá voltar ao bingo normal a qualquer momento pelo botão <strong>Voltar ao Bingo</strong>.</p>
+      <div class="modal-actions">
+        <button id="btnTieEnterCancel" class="act btn-ghost" type="button">Cancelar</button>
+        <button id="btnTieEnterConfirm" class="act btn-purple" type="button">Abrir no telão</button>
+      </div>
+    </div>
+  </div>
   <script src="./config-V6.js"></script>
   <script>
     (function () {
@@ -827,6 +850,8 @@
       const tieResults = document.getElementById("tieResults");
 
       const modalAntifraud = document.getElementById("modalAntifraud");
+      const modalReturn = document.getElementById("modalReturn");
+      const modalTieEnter = document.getElementById("modalTieEnter");
       const antifraudBall = document.getElementById("antifraudBall");
       const btnAntiSendNow = document.getElementById("btnAntiSendNow");
       const btnAntiClose = document.getElementById("btnAntiClose");
@@ -1246,11 +1271,8 @@
       });
 
       // Desempate
-      btnPrepareTie.addEventListener("click", function () {
-        if (pendingBall !== null) {
-          openAntifraud();
-          return;
-        }
+      function doPrepareTie() {
+        modalTieEnter.classList.remove("open");
         const names = participantDraft.map(function (n, i) {
           return String(n || "").trim() || ("Participante " + (i + 1));
         });
@@ -1259,7 +1281,16 @@
           return { nome: nome, numero: stones[i] };
         });
         store.dispatch("PREPARE_TIEBREAK", { participantes: participantes, duracaoSegundos: 5 });
+      }
+      btnPrepareTie.addEventListener("click", function () {
+        if (pendingBall !== null) {
+          openAntifraud();
+          return;
+        }
+        modalTieEnter.classList.add("open"); // confirma antes de trocar o telão
       });
+      document.getElementById("btnTieEnterCancel").addEventListener("click", function () { modalTieEnter.classList.remove("open"); });
+      document.getElementById("btnTieEnterConfirm").addEventListener("click", doPrepareTie);
 
       btnStartCountdown.addEventListener("click", function () {
         if (pendingBall !== null) {
@@ -1271,13 +1302,26 @@
         store.dispatch("START_COUNTDOWN", { iniciadoEm: U.getServerNow(), duracaoSegundos: 5 });
       });
 
+      // Voltar ao Bingo: SEMPRE liberado (mesmo com bola pendente) e com pop-up de confirmação
       btnReturnBingo.addEventListener("click", function () {
-        if (pendingBall !== null) {
-          openAntifraud();
+        const d = state.desempate || {};
+        if (state.modo !== "desempate" && (!d.status || d.status === "idle")) {
+          switchTab("board"); // telão já está no bingo normal: nada a confirmar
           return;
         }
+        modalReturn.classList.add("open");
+      });
+      document.getElementById("btnReturnCancel").addEventListener("click", function () { modalReturn.classList.remove("open"); });
+      document.getElementById("btnReturnConfirm").addEventListener("click", function () {
+        modalReturn.classList.remove("open");
         store.dispatch("RETURN_BINGO", {});
         switchTab("board");
+      });
+      [modalReturn, modalTieEnter].forEach(function (m) {
+        m.addEventListener("click", function (ev) { if (ev.target === m) m.classList.remove("open"); });
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") { modalReturn.classList.remove("open"); modalTieEnter.classList.remove("open"); }
       });
 
       // Diagnóstico da fila offline
@@ -1293,7 +1337,7 @@
         if (ev.repeat) return; // V6: segurar a tecla não dispara sorteios/alertas em sequência
         const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
         if (tag === "input" || tag === "textarea") return;
-        if (modalAntifraud.classList.contains("open") || modalReset.classList.contains("open") || modalUndo.classList.contains("open")) {
+        if (modalAntifraud.classList.contains("open") || modalReset.classList.contains("open") || modalUndo.classList.contains("open") || modalReturn.classList.contains("open") || modalTieEnter.classList.contains("open")) {
           return;
         }
         if (ev.key === "s" || ev.key === "S") {

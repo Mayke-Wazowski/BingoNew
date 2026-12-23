@@ -178,6 +178,12 @@
     }
     .winner-msg.show { display: block; }
     #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 440px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); color: #f1f5f9; }
+    .modal h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .modal p { color: #94a3b8; font-size: 0.94rem; line-height: 1.5; margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -229,6 +235,16 @@
   </main>
 
   <canvas id="confettiCanvas"></canvas>
+  <div id="modalReturn" class="modal-backdrop">
+    <div class="modal">
+      <h3>← Voltar ao Bingo?</h3>
+      <p>O telão vai sair do desempate e voltar para a tela normal do bingo. O desempate em andamento será cancelado.</p>
+      <div class="modal-actions">
+        <button id="btnReturnCancel" class="btn btn-slate" type="button">Ficar no desempate</button>
+        <button id="btnReturnConfirm" class="btn btn-gold" type="button">Voltar ao Bingo</button>
+      </div>
+    </div>
+  </div>
   <script src="./config-V6.js"></script>
   <script>
     (function () {
@@ -338,9 +354,19 @@
         store.dispatch("START_COUNTDOWN", { iniciadoEm: U.getServerNow(), duracaoSegundos: 5 });
       });
 
+      const modalReturn = document.getElementById("modalReturn");
       btnReturn.addEventListener("click", function () {
+        const d = currentState.desempate || {};
+        if (currentState.modo !== "desempate" && (!d.status || d.status === "idle")) return; // já está no bingo
+        modalReturn.classList.add("open");
+      });
+      document.getElementById("btnReturnCancel").addEventListener("click", function () { modalReturn.classList.remove("open"); });
+      document.getElementById("btnReturnConfirm").addEventListener("click", function () {
+        modalReturn.classList.remove("open");
         store.dispatch("RETURN_BINGO", {});
       });
+      modalReturn.addEventListener("click", function (ev) { if (ev.target === modalReturn) modalReturn.classList.remove("open"); });
+      document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") modalReturn.classList.remove("open"); });
 
       function stopTimer() {
         if (countdownTimer) {
